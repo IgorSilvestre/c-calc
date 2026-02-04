@@ -2,28 +2,29 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "stack.h"
 
-#define MAX_CHARS 50
+#define MAX_CHARS 50 // needs to be even
 
 char** strsplit(char* str, int size) {
   char** tokens = malloc(size * sizeof(char*));
 
-  char* saveptr;
-  char* token = strtok_r(str, " ", &saveptr);
+  char* save_ptr;
+  char* token = strtok_r(str, " ", &save_ptr);
 
   int i = 0;
   while (token != NULL) {
     tokens[i] = token;
-    token = strtok_r(nullptr, " ", &saveptr);
+    token = strtok_r(nullptr, " ", &save_ptr);
     i++;
   };
   return tokens;
 }
 
 int check_string_is_number(char* str) {
-  char* endptr;
-  strtof(str, &endptr);
-  if (*endptr != '\0') return 1;
+  char* end_ptr;
+  strtof(str, &end_ptr);
+  if (*end_ptr != '\0') return 1;
   return 0;
 }
 
@@ -50,12 +51,12 @@ int operator_priority(char* str) {
   return 0;
 }
 
-char** shunting_yard_algorithm(char** tokens) {
+char_stack* shunting_yard_algorithm(char** tokens) {
   if (tokens == NULL) return nullptr;
 
-  float* number_stack = malloc(30 * sizeof(float));
-  char* op_stack = malloc(30 * sizeof(char));
-  char** rpn = malloc(MAX_CHARS * sizeof(char*));
+  float_stack* number_stack = make_float_stack(MAX_CHARS / 2);
+  float_stack* op_stack = make_float_stack(MAX_CHARS / 2);
+  char_stack* rpn = make_char_stack(MAX_CHARS);
 
   int i = 0;
   while (tokens[i] != NULL) {
@@ -66,8 +67,8 @@ char** shunting_yard_algorithm(char** tokens) {
     i++;
   }
 
-  free(number_stack);
-  free(op_stack);
+  free_float_stack(number_stack);
+  free_float_stack(op_stack);
   return rpn;
 }
 
@@ -78,8 +79,8 @@ int main () {
   fgets(expression, sizeof(expression), stdin);
 
   char** tokens = strsplit(expression, MAX_CHARS);
-  char** rpn_expression = shunting_yard_algorithm(tokens);
+  char_stack* rpn_expression = shunting_yard_algorithm(tokens);
 
   free(tokens);
-  free(rpn_expression);
+  free_char_stack(rpn_expression);
 }
