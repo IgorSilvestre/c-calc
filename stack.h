@@ -10,10 +10,21 @@ typedef struct {
     int capacity;
 } float_stack;
 
+typedef struct {
+    char *data;
+    int top;
+    int capacity;
+} char_stack;
+
 // 2. The function prototypes (the "menu" of available actions)
 float_stack* make_float_stack(int capacity);
 void push_float_stack(float_stack *s, float x);
 float pop_float_stack(float_stack *s);
 void free_float_stack(float_stack *s);
+
+char_stack* make_char_stack(int capacity);
+void push_char_stack(char_stack *s, char x);
+char pop_char_stack(char_stack *s);
+void free_char_stack(char_stack *s);
 
 #endif
