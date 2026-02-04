@@ -33,22 +33,9 @@ char** stack_operations(char* expression) {
   char** tokens = strsplit(expression, 50);
 
   int i = 0;
-  int turn_should_be_number = 1;
   float curr;
   char operation;
   while (tokens[i] != NULL) {
-    if (turn_should_be_number == 1 && check_string_is_number(tokens[i])) {
-      printf("\n%s is a number", tokens[i]);
-      curr = strtod(tokens[i]);
-    }
-    else if (turn_should_be_number == -1 && (is_str_operator(tokens[i]))) {
-
-    }
-    else {
-      printf("\n%s is unknown", tokens[i]);
-    }
-
-    turn_should_be_number = -turn_should_be_number;
     i++;
   }
 
