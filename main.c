@@ -142,10 +142,6 @@ int main () {
   char** tokens = strsplit(expression, MAX_CHARS);
   str_stack* rpn_expression = shunting_yard_algorithm(tokens);
 
-  for (int i = 0; i <= rpn_expression->top; i++) {
-    printf("RPN[%d]: %s\n", i, rpn_expression->data[i]);
-  }
-
   free(tokens);
   printf("Result: %f\n", eval_RPN(rpn_expression));
   for (int i = 0; i <= rpn_expression->top; i++) {
