@@ -36,11 +36,15 @@ int check_string_is_float(char* str) {
 enum character_type {
   CT_NUMBER,
   CT_OPERATOR,
+  CT_OPEN_PAREN,
+  CT_CLOSE_PAREN,
   CT_OTHER
 };
 
 int operator_or_number(char* str) {
-  if (str[0] == '+' || str[0] == '-' || str[0] == '*' || str[0] == '/' || str[0] == '(' || str[0] == ')' || str[0] == '^') {
+  if (str[0] == '(') return CT_OPEN_PAREN;
+  if (str[0] == ')') return CT_CLOSE_PAREN;
+  if (str[0] == '+' || str[0] == '-' || str[0] == '*' || str[0] == '/' || str[0] == '^') {
     return CT_OPERATOR;
   }
   if (check_string_is_float(str) == 0) {
@@ -84,11 +88,24 @@ str_stack* shunting_yard_algorithm(char** tokens) {
         break;
       }
       case CT_OPERATOR: {
-        while (op_stack->top >= 0 && operator_priority(tokens[i]) <= char_operator_priority(op_stack->data[op_stack->top])) {
+        while (op_stack->top >= 0 && op_stack->data[op_stack->top] != '(' && operator_priority(tokens[i]) <= char_operator_priority(op_stack->data[op_stack->top])) {
           char curr_pop = pop_char_stack(op_stack);
           push_str_stack(rpn, char_to_string(curr_pop));
         }
         push_char_stack(op_stack, tokens[i][0]);
+        break;
+      }
+      case CT_OPEN_PAREN: {
+        push_char_stack(op_stack, '(');
+        break;
+      }
+      case CT_CLOSE_PAREN: {
+        while (op_stack->top >= 0 && op_stack->data[op_stack->top] != '(') {
+          push_str_stack(rpn, char_to_string(pop_char_stack(op_stack)));
+        }
+        if (op_stack->top >= 0 && op_stack->data[op_stack->top] == '(') {
+          pop_char_stack(op_stack);
+        }
         break;
       }
       default: break;
