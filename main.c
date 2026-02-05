@@ -14,7 +14,7 @@ char** strsplit(char* str, int size) {
   char* token = strtok_r(str, " ", &save_ptr);
 
   int i = 0;
-  while (token != NULL) {
+  while (token != NULL && i < size - 1) {
     token[strcspn(token, "\n")] = 0; // Remove newline
     if (strlen(token) > 0) {
       tokens[i] = token;
@@ -22,6 +22,7 @@ char** strsplit(char* str, int size) {
     }
     token = strtok_r(NULL, " ", &save_ptr);
   };
+  tokens[i] = NULL;
   return tokens;
 }
 
@@ -115,22 +116,20 @@ float calculate_by_char_operator(char op, float num1, float num2) {
 
 float eval_RPN(str_stack* rpn) {
   float_stack* result = make_float_stack(MAX_CHARS);
-  int i = 0;
-  while (1) {
-    if (rpn->data[i] == NULL && result->top == 0) break;
+  for (int i = 0; i <= rpn->top; i++) {
     switch (operator_or_number(rpn->data[i])) {
       case CT_NUMBER: push_float_stack(result, atof(rpn->data[i])); break;
       case CT_OPERATOR: {
-        float num1 = pop_float_stack(result);
         float num2 = pop_float_stack(result);
+        float num1 = pop_float_stack(result);
         float t = calculate_by_char_operator(rpn->data[i][0], num1, num2);
         push_float_stack(result, t);
+        break;
       }
       default: break;
     }
-    i++;
   }
- const float r = result->data[0];
+  const float r = pop_float_stack(result);
   free_float_stack(result);
   return r;
 }
@@ -143,13 +142,14 @@ int main () {
   char** tokens = strsplit(expression, MAX_CHARS);
   str_stack* rpn_expression = shunting_yard_algorithm(tokens);
 
-  while (rpn_expression->top >= 0) {
-    char* token = pop_str_stack(rpn_expression);
-    printf("RPN: %s\n", token);
-    free(token);
+  for (int i = 0; i <= rpn_expression->top; i++) {
+    printf("RPN[%d]: %s\n", i, rpn_expression->data[i]);
   }
 
   free(tokens);
   printf("Result: %f\n", eval_RPN(rpn_expression));
+  for (int i = 0; i <= rpn_expression->top; i++) {
+    free(rpn_expression->data[i]);
+  }
   free_str_stack(rpn_expression);
 }
