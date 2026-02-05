@@ -54,21 +54,28 @@ int operator_priority(char* str) {
 char_stack* shunting_yard_algorithm(char** tokens) {
   if (tokens == NULL) return nullptr;
 
-  float_stack* number_stack = make_float_stack(MAX_CHARS / 2);
-  float_stack* op_stack = make_float_stack(MAX_CHARS / 2);
+  char_stack* op_stack = make_char_stack(MAX_CHARS / 2);
   char_stack* rpn = make_char_stack(MAX_CHARS);
 
   int i = 0;
   while (tokens[i] != NULL) {
     printf("Token: %s\n", tokens[i]);
     switch (operator_or_number(tokens[i])) {
+      case CT_NUMBER: push_char_stack(rpn, atof(tokens[i])); break;
+      case CT_OPERATOR: {
+        if (tokens[i][0] < op_stack->data[op_stack->top]) {
+          char curr_pop = pop_char_stack(op_stack);
+          push_char_stack(rpn, curr_pop);
+        }
+        push_char_stack(op_stack, tokens[i][0]);
+        break;
+      }
       default: break;
     }
     i++;
   }
 
-  free_float_stack(number_stack);
-  free_float_stack(op_stack);
+  free_char_stack(op_stack);
   return rpn;
 }
 
