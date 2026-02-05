@@ -14,9 +14,12 @@ char** strsplit(char* str, int size) {
 
   int i = 0;
   while (token != NULL) {
-    tokens[i] = token;
+    token[strcspn(token, "\n")] = 0; // Remove newline
+    if (strlen(token) > 0) {
+      tokens[i] = token;
+      i++;
+    }
     token = strtok_r(NULL, " ", &save_ptr);
-    i++;
   };
   return tokens;
 }
@@ -38,7 +41,7 @@ int operator_or_number(char* str) {
   if (str[0] == '+' || str[0] == '-' || str[0] == '*' || str[0] == '/' || str[0] == '(' || str[0] == ')' || str[0] == '^') {
     return CT_OPERATOR;
   }
-  if (check_string_is_float(str)) {
+  if (check_string_is_float(str) == 0) {
     return CT_NUMBER;
   }
   return CT_OTHER;
@@ -51,32 +54,37 @@ int operator_priority(char* str) {
   return 0;
 }
 
-char_stack* shunting_yard_algorithm(char** tokens) {
+int char_operator_priority(char c) {
+  if (c == '+' || c == '-') return 1;
+  if (c == '*' || c == '/') return 2;
+  if (c == '^') return 3;
+  return 0;
+}
+
 char* char_to_string(const char c) {
   char* str = malloc(2 * sizeof(char));
   str[0] = c;
   str[1] = '\0';
   return str;
 }
+
+str_stack* shunting_yard_algorithm(char** tokens) {
   if (tokens == NULL) return NULL;
 
   char_stack* op_stack = make_char_stack(MAX_CHARS / 2);
-  char_stack* rpn = make_char_stack(MAX_CHARS);
+  str_stack* rpn = make_str_stack(MAX_CHARS);
 
   int i = 0;
   while (tokens[i] != NULL) {
-    printf("Token: %s\n", tokens[i]);
     switch (operator_or_number(tokens[i])) {
       case CT_NUMBER: {
-        float curr = atof(tokens[i]);
-        printf("Number: %f\n", curr);
-        push_char_stack(rpn, curr);
+        push_str_stack(rpn, strdup(tokens[i]));
         break;
       }
       case CT_OPERATOR: {
-        if (tokens[i][0] < op_stack->data[op_stack->top]) {
+        while (op_stack->top >= 0 && operator_priority(tokens[i]) <= char_operator_priority(op_stack->data[op_stack->top])) {
           char curr_pop = pop_char_stack(op_stack);
-          push_char_stack(rpn, curr_pop);
+          push_str_stack(rpn, char_to_string(curr_pop));
         }
         push_char_stack(op_stack, tokens[i][0]);
         break;
@@ -87,7 +95,7 @@ char* char_to_string(const char c) {
   }
 
   while (op_stack->top >= 0) {
-    push_char_stack(rpn, pop_char_stack(op_stack));
+    push_str_stack(rpn, char_to_string(pop_char_stack(op_stack)));
   }
 
   free_char_stack(op_stack);
@@ -101,12 +109,14 @@ int main () {
   fgets(expression, sizeof(expression), stdin);
 
   char** tokens = strsplit(expression, MAX_CHARS);
-  char_stack* rpn_expression = shunting_yard_algorithm(tokens);
+  str_stack* rpn_expression = shunting_yard_algorithm(tokens);
 
   while (rpn_expression->top >= 0) {
-    printf("RPN: %c\n", pop_char_stack(rpn_expression));
+    char* token = pop_str_stack(rpn_expression);
+    printf("RPN: %s\n", token);
+    free(token);
   }
 
   free(tokens);
-  free_char_stack(rpn_expression);
+  free_str_stack(rpn_expression);
 }
