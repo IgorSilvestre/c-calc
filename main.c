@@ -15,13 +15,13 @@ char** strsplit(char* str, int size) {
   int i = 0;
   while (token != NULL) {
     tokens[i] = token;
-    token = strtok_r(nullptr, " ", &save_ptr);
+    token = strtok_r(NULL, " ", &save_ptr);
     i++;
   };
   return tokens;
 }
 
-int check_string_is_number(char* str) {
+int check_string_is_float(char* str) {
   char* end_ptr;
   strtof(str, &end_ptr);
   if (*end_ptr != '\0') return 1;
@@ -38,7 +38,7 @@ int operator_or_number(char* str) {
   if (str[0] == '+' || str[0] == '-' || str[0] == '*' || str[0] == '/' || str[0] == '(' || str[0] == ')' || str[0] == '^') {
     return CT_OPERATOR;
   }
-  if (check_string_is_number(str)) {
+  if (check_string_is_float(str)) {
     return CT_NUMBER;
   }
   return CT_OTHER;
@@ -52,7 +52,7 @@ int operator_priority(char* str) {
 }
 
 char_stack* shunting_yard_algorithm(char** tokens) {
-  if (tokens == NULL) return nullptr;
+  if (tokens == NULL) return NULL;
 
   char_stack* op_stack = make_char_stack(MAX_CHARS / 2);
   char_stack* rpn = make_char_stack(MAX_CHARS);
@@ -61,7 +61,12 @@ char_stack* shunting_yard_algorithm(char** tokens) {
   while (tokens[i] != NULL) {
     printf("Token: %s\n", tokens[i]);
     switch (operator_or_number(tokens[i])) {
-      case CT_NUMBER: push_char_stack(rpn, atof(tokens[i])); break;
+      case CT_NUMBER: {
+        float curr = atof(tokens[i]);
+        printf("Number: %f\n", curr);
+        push_char_stack(rpn, curr);
+        break;
+      }
       case CT_OPERATOR: {
         if (tokens[i][0] < op_stack->data[op_stack->top]) {
           char curr_pop = pop_char_stack(op_stack);
@@ -73,6 +78,10 @@ char_stack* shunting_yard_algorithm(char** tokens) {
       default: break;
     }
     i++;
+  }
+
+  while (op_stack->top >= 0) {
+    push_char_stack(rpn, pop_char_stack(op_stack));
   }
 
   free_char_stack(op_stack);
@@ -87,6 +96,10 @@ int main () {
 
   char** tokens = strsplit(expression, MAX_CHARS);
   char_stack* rpn_expression = shunting_yard_algorithm(tokens);
+
+  while (rpn_expression->top >= 0) {
+    printf("RPN: %c\n", pop_char_stack(rpn_expression));
+  }
 
   free(tokens);
   free_char_stack(rpn_expression);
