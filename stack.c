@@ -43,3 +43,24 @@ void free_char_stack(char_stack *s) {
     free(s->data);
     free(s);
 }
+
+str_stack* make_str_stack(const int capacity) {
+    str_stack *s = malloc(sizeof(str_stack));
+    s->data = malloc(capacity * sizeof(char*));
+    s->top = -1;
+    s->capacity = capacity;
+    return s;
+}
+
+char* pop_str_stack(str_stack *s) {
+    return s->data[s->top--];
+}
+
+void push_str_stack(str_stack *s, char *x) {
+    s->data[++s->top] = x;
+}
+
+void free_str_stack(str_stack *s) {
+    free(s->data);
+    free(s);
+}
