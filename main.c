@@ -150,6 +150,6 @@ int main () {
   }
 
   free(tokens);
-  free_str_stack(rpn_expression);
   printf("Result: %f\n", eval_RPN(rpn_expression));
+  free_str_stack(rpn_expression);
 }
