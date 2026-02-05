@@ -102,6 +102,16 @@ str_stack* shunting_yard_algorithm(char** tokens) {
   return rpn;
 }
 
+float calculate_by_char_operator(char op, float num1, float num2) {
+  switch (op) {
+    case '+': return num1 + num2;
+    case '-': return num1 - num2;
+    case '*': return num1 * num2;
+    case '/': return num1 / num2;
+    default: return 0;
+  }
+}
+
 
 int main () {
   char expression[MAX_CHARS];
