@@ -52,6 +52,10 @@ int operator_priority(char* str) {
 }
 
 char_stack* shunting_yard_algorithm(char** tokens) {
+char* char_to_string(const char c) {
+  char str[2] = {c, '\0'};
+  return str;
+}
   if (tokens == NULL) return NULL;
 
   char_stack* op_stack = make_char_stack(MAX_CHARS / 2);
