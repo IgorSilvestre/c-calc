@@ -53,7 +53,9 @@ int operator_priority(char* str) {
 
 char_stack* shunting_yard_algorithm(char** tokens) {
 char* char_to_string(const char c) {
-  char str[2] = {c, '\0'};
+  char* str = malloc(2 * sizeof(char));
+  str[0] = c;
+  str[1] = '\0';
   return str;
 }
   if (tokens == NULL) return NULL;
